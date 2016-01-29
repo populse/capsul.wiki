@@ -1,0 +1,266 @@
+# XML 2.0 specification
+
+## Processes
+
+The XML process specification makes it possible to use a standard Python function and to associate it with an XML string that enables the creation of a `Process` instance. This XML string will define the type and behaviour of function parameters and return value(s). 
+
+
+In order to create `Process` instance for a function it is necessary to get some information about each parameter of the function and about the return value. This information about parameters is defined in XML string with the exception of the **default values** of the parameters that are extracted from the function definition.
+
+The process XML string contains one single **`<process>`** element. This element that may contains some global properties for the process. `<process>` may contain the following attributes :
+* *capsul_xml* (optional): version of the Capsul XML specification this process definition is compatible with. If omitted, the process definition is supposed to be compatible with the latest Capsul XML specification available.
+* *role* (optional): A role that is attached to the process. See "Process roles" below.
+
+In the `<process>` element, one can find one **`<input>`** element per parameter of the function. For parameters that are file names, if the file is used for output, the tag to use is **`<output>`**. The use of `<output>` indicate clearly that Capsul will create an output parameter that can naturally be connected to any input parameter in a pipeline. `<input>` (or `<output>`) contains the following attributes:
+* *name*: the name of the function parameter
+* *type*: the type of the parameter. See possible parameter types below.
+* *doc* (optional): the documentation of the parameter
+
+The value returned by the function can be defined in a **`<return>`** element. If `<return>` is not defined, the value returned by the Python function is ignored and cannot be used in pipelines. The function can either return one or several values. If there is only one return value, the content and attributes of the `<return>` element is the same as the `<input>` defined above. For instance :
+```python
+from capsul.process.xml import xml_process
+
+@xml_process('''
+<process capsul_xml="2.0">
+    <input name="a" type="int" doc="An integer"/>
+    <input name="b" type="int" doc="Another integer"/>
+    <return name="addition" type="int" doc="a + b"/>
+</process>
+''')
+def add(a, b):
+     return a + b
+```
+If there are several output values, each one is described in an `<output>` element that is contained in `<return>`. The function must return either a list or a dictionary. If it is a list the order of the `<output>` elements is used to match the values in the list and the parameter names. If it is a dictionary, each key must correspond to a `name` attribute in an `<output>` element. For instance:
+```python
+from capsul.process.xml import xml_process
+
+@xml_process('''
+<process capsul_xml="2.0">
+    <input name="a" type="int" doc="An integer"/>
+    <input name="b" type="int" doc="Another integer"/>
+    <return>
+        <output name="quotient" type="int" doc="Quotient of a / b"/>
+        <output name="remainder" type="int" doc="Remainder of a / b"/>
+    </return>
+</process>
+''')
+def divide(a, b):
+     return {
+        'quotient': a / b,
+        'remainder': a % b,
+    }
+```
+### Parameter types
+
+For `<input>` and `<output>` elements, the @type@ attribute can have the following values:
+* **`int`**
+* **`float`**
+* **`string`**
+* **`unicode`**
+* **`file`**
+* **`directory`**
+* **`enum`** : when this type is used, there must be a `values` attribute that contains a Python literal representing a list of possible values for the parameter.
+* **`list_int`**
+* **`list_float`**
+* **`list_string`**
+* **`list_unicode`**
+* **`list_file`**
+* **`list_directory`**
+
+When a parameter accepts multiple types, they must be separated by a `|`. For instance a parameter accepting either a file or a list of file would use `type="file|list_file"`.
+
+### Process roles
+
+The role of a process gives information about the expected execution context. It can be used to decide whether a process should be executed in a given context or not. The role can also be used to propose a specific GUI for the process. For instance the role `"viewer"` indicate that the execution of the process will display something to the user. There is no need to execute such a process in a remote computer that is disconnected from the user environment.
+
+The possible process roles are :
+* **`viewer`**: the process is used to display something to the user. It cannot be executed outside the user graphical environment. A viewer is not supposed to be blocking. It should terminate immediately an let the view live independently of the rest of the process. If blocking is required, use the `dialog` role.
+* **`dialog`**: a dialog is used to show something to the user and wait for a user action before ending its execution. Like a `viewer`, it cannot be executed outside the user graphical environment. The expected user action can be as simple as clicking on a single "ok" button ; in that case, the process should have no output. But it can be a complete form whose result must be returned via the process output parameter(s).
+
+### Association between a Python function and an XML string
+
+There are two ways to perform the association between the function and the XML. The recommended method is to use a decorator to explicitly define the XML string associated to the function. Here is an example :
+
+```python
+from capsul.process.xml import xml_process
+
+@xml_process('''
+<process capsul_xml="2.0">
+    <input name="input_image" type="file" desc="Path of a NIFTI-1 image file."/>
+    <input name="method" type="enum" values="['gt', 'ge', 'lt', 'le']" desc="Mehod for thresolding."/>
+    <input name="threshold" type="float" desc="Threshold value."/>
+    <input name="output_location" type="file"
+ desc="If set, define the output file name. Otherwise, the name is generated using a "threshold_" prefix on the input file name."/>
+    <return name="output_image" type="file" desc="Name of the output image."/>
+</process>
+''')
+def threshold(input_image, method='gt', threshold=0, output_location=None):
+     pass
+```
+
+It is also possible to put the XML in the docstring of the function. However, this method is not recommend and should be avoided if possible. Example :
+
+```python
+def threshold(input_image, method='gt', threshold=0, output_location=None):
+    '''
+    <process capsul_xml="2.0">
+        <input name="input_image" type="file" desc="Path of a NIFTI-1 image file."/>
+        <input name="method" type="enum" values="['gt', 'ge', 'lt', 'le']" desc="Mehod for thresolding."/>
+        <input name="threshold" type="float" desc="Threshold value."/>
+        <input name="output_location" type="file" 
+          desc="If set, define the output file name. Otherwise, the name is generated using a 'threshold_' prefix on the input file name."/>
+        <return name="output_image" type="file" desc="Name of the output image."/>
+    </process>
+    '''
+     pass
+```
+
+
+
+### Processes examples
+
+```python
+from capsul.process.xml import xml_process
+
+@xml_process('''
+<process capsul_xml="2.0">
+    <input name="input_image" type="file" doc="Path of a NIFTI-1 image file."/>
+    <input name="method" type="enum" values="['gt', 'ge', 'lt', 'le']"
+     doc="Mehod for thresolding."/>
+    <input name="threshold" type="float" doc="Threshold value."/>
+    <output name="output_image" type="file" doc="Output file name."/>
+    <return name="output_image" type="file" doc="Name of the output image."/>
+</process>
+''')
+def threshold(input_image, output_image, method='gt', threshold=0):
+     pass
+
+@xml_process('''
+<process capsul_xml="2.0">
+    <input name="input_image" type="file" doc="Path of a NIFTI-1 image file."/>
+    <input name="mask" type="file" doc="Path of mask binary image."/>
+    <output name="output_image" type="file" doc="Output file name."/>
+</process>
+''')
+def mask(input_image, mask, output_location=None):
+     pass
+```
+## Pipelines
+
+An XML pipeline is an XML document containing a single <b>@&lt;pipeline&gt;@</b> element that may contains some global properties for the pipeline.  Since a pipeline is also a process, the @&lt;pipeline&gt;@ element may contain the same attributes as the @&lt;process&gt;@ element (see above).
+
+An XML pipeline contains a series of processes that are defined by <b>@&lt;process&gt;@</b> elements. The input and outputs of processes are connected by links that are defined in <b>@&lt;link&gt;@</b> elements. A pipeline may allow a user to select one group of processes among a series of process groups. The processes that are not selected are disabled (they will not be executed) whereas the selected processes are enabled. The <b>@&lt;process_selection&gt;@</b> element is used to define a set of selectable process groups.
+
+h3. The @&lt;doc&gt;@ element
+
+This element has no attributes and contains the documentation of the process in a "Sphinx":http://www.sphinx-doc.org compatible format.
+
+h3. The @&lt;process&gt;@ element
+
+A @&lt;process&gt;@ element adds a new process instance to the pipeline. This instance is given a *name* that can be used in other XML elements to reference it. The process instance is referencing a *module* which is the function that is called when the instance is run. The @&lt;process&gt;@ element can have the following attributes:
+* *name*: a string that can be used to reference the process instance. This must be a valid Python variable name. It should use the variable naming convention of Python's PEP 8.
+* *module*: a valid Capsul process identifier. This is typically a fully qualified (e.g. containing the absolute Python module dotted path) Python object name.
+* *role* (optional): set the role of the process instance (se "Process roles" above). I a role has been defined on the process module, it is ignored. It is possible to use an empty string to force the process instance to have no role.
+* *iteration* (optional): when this attribute is used, the process instance will be an iteration process. The @iteration@ attributes contains a coma separated lists of parameter names (for instance @"input1,input2,output1"@). This list indicate the process parameter names on which the iteration will be performed. For each of these parameters, the actual type of the process instance parameter will be replaced by a list whose elements must have the process parameter type.
+
+The @&lt;process&gt;@ element can contain the following elements:
+
+h4. @&lt;set&gt;@
+
+The @&lt;set&gt;@ element is used to set a fixed value to a parameter. It contains only two attributes:
+* *name*: the name of the parameter
+* *value*: The value of the parameter expressed as a Python literal. The use of a Python literal format enables the representation of structures values such as list. Some examples of values:
+** integer: @&lt;set name="x" value ="42"/&gt;@ 
+** float: @&lt;set name="x" value ="4.2"/&gt;@
+** string: @&lt;set name="x" value ="'a value'"/&gt;@ 
+** None (i.e. JSON null): @&lt;set name="x" value ="None"/&gt;@ 
+** list: @&lt;set name="x" value ="['one', 'two', 'three']"/&gt;@ 
+
+h4. @&lt;nipype&gt;@
+
+Capsul can use Nipype interfaces as process module. These interfaces uses @traits@ types that have some parameters that need to be set in some contexts. The Nipype specific @&nipype&gt;@ element contains a @name@ attribute to identify a process parameter. For more information about these parameters, see "Nipype interface specification":http://www.mit.edu/~satra/nipype-nightly/devel/interface_specs.html The following attributes can be used to customize Nipype @traits@ :
+* *usedefault*: can be set to @"true"@ or @"false"@. Omitting the attribute is equivalent to @"False"@.
+* *copyfile*: can be set to @"true"@ or @"false"@. Omitting the attribute is equivalent to @"False"@. If the special value @"discard"@ is used, the Nipype interface @copyfile@ parameter will be set to @True@ but the copied file will be deleted when the process terminates. This makes it possible to avoid some software (such as SPM) to modify input image but to keep only the original image at the end (the modified copy is deleted).
+
+h3. The @&lt;link&gt;@ element
+
+h3. The @&lt;process_selection&gt;@ element
+
+h3. The @&lt;gui&gt;@ element
+
+h3. Pipeline example
+
+```xml
+<pipeline capsul_xml="2.0">
+    <process name="threshold_gt_1"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="1"/>
+        <set name="method" value="'gt'"/>
+    </process>
+    <process name="threshold_gt_10"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="10"/>
+        <set name="method" value="'gt'"/>
+    </process>
+    <process name="threshold_gt_100"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="100"/>
+        <set name="method" value="'gt'"/>
+    </process>
+    <process name="threshold_lt_1"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="1"/>
+        <set name="method" value="'lt'"/>
+    </process>
+    <process name="threshold_lt_10"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="10"/>
+        <set name="method" value="'lt'"/>
+    </process>
+    <process name="threshold_lt_100"
+     module="capsul.process.test.test_xml_process.threshold">
+        <set name="threshold" value="100"/>
+        <set name="method" value="'lt'"/>
+    </process>
+    <process name="mask_1"
+     module="capsul.process.test.test_xml_process.mask">
+    </process>
+    <process name="mask_10"
+     module="capsul.process.test.test_xml_process.mask">
+    </process>
+    <process name="mask_100"
+     module="capsul.process.test.test_xml_process.mask">
+    </process>
+
+    <link source="input_image" destination="threshold_gt_1.input_image"/>
+    <link source="input_image" destination="threshold_gt_10.input_image"/>
+    <link source="input_image" destination="threshold_gt_100.input_image"/>
+    <link source="input_image" destination="threshold_lt_1.input_image"/>
+    <link source="input_image" destination="threshold_lt_10.input_image"/>
+    <link source="input_image" destination="threshold_lt_100.input_image"/>
+
+    <link source="threshold_gt_1.output_image" destination="mask_1.input_image"/>
+    <link source="threshold_gt_10.output_image" destination="mask_10.input_image"/>
+    <link source="threshold_gt_100.output_image" destination="mask_100.input_image"/>
+    <link source="threshold_lt_1.output_image" destination="mask_1.input_image"/>
+    <link source="threshold_lt_10.output_image" destination="mask_10.input_image"/>
+    <link source="threshold_lt_100.output_image" destination="mask_100.input_image"/>
+
+    <link source="mask_100.input_image" destination="output_1"/>
+    <link source="mask_100.input_image" destination="output_10"/>
+    <link source="mask_100.input_image" destination="output_100"/>
+
+    <processes_selection name="threshold">
+        <processes_group name="greater than">
+            <process name="threshold_gt_1"/>
+            <process name="threshold_gt_10"/>
+            <process name="threshold_gt_100"/>
+        </processes_group>
+        <processes_group name="lower than">
+            <process name="threshold_lt_1"/>
+            <process name="threshold_lt_10"/>
+            <process name="threshold_lt_100"/>
+        </processes_group>
+    </processes_selection>
+</pipeline>
+```
