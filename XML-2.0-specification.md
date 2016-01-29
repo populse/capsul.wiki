@@ -1,5 +1,20 @@
 # XML 2.0 specification
 
+## Table of content
+
+* [Processes](#processes)
+  * [Parameters types](#parameters-types)
+  * [Porcess roles](#process-roles)
+  * [Association between a Python function and an XML string](#association-between-a-python-function-and-an-xml-string)
+  * [Processes examples](#processes-examples)
+* [Pipelines](#pipelines)
+  * [The `<doc>` element](#the-doc-element)
+  * [The `<process>` element](#the-process-element)
+  * [The `<link>` element](#the-link-element)
+  * [The `<process_selection>` element](#the-process_selection-element)
+  * [The `<gui>` element](#the-gui-element)
+  * [Pipeline example](#pipeline-example)
+
 ## Processes
 
 The XML process specification makes it possible to use a standard Python function and to associate it with an XML string that enables the creation of a `Process` instance. This XML string will define the type and behaviour of function parameters and return value(s). 
@@ -115,8 +130,6 @@ def threshold(input_image, method='gt', threshold=0, output_location=None):
      pass
 ```
 
-
-
 ### Processes examples
 
 ```python
@@ -195,71 +208,87 @@ The value of these attributes can be either a single identifier (e.g. `"paramete
 
 ### The `<process_selection>` element
 
+The **`<process_selection>`** element defines a series of processes groups. Each processes group is composed by a series of processes added in the pipeline with the `<process>` element. Only one of these processes groups can be executed in the pipeline. Therefore, a new parameter is added to the pipeline that allows the user to select the group to execute. All processes in the selected group are activated (_i.e._ will be executed) whereas all processes in other groups are disabled (_i.e._ will not be executed).
+
+The `<process_selection>` has a single **`name`** attribute that is the name of the parameter that is added to the pipeline. It must contains two or more **`<processes_group>`** elements. Each `<processes_group>` contains one or more `<process>` element having only a single `name` attribute. This attribute is the name of a process defined in the pipeline (see [The `<process>` element](#the-process-element) above).
+
 ### The `<gui>` element
+
+The `<gui>` element enables to define the position of nodes for a graphical representation. The position of a node is given by a `<position>` element that contains three attributes :
+* **name**: The name of the process (as given in [the process element](#the-process-element)).
+* **x**: The x coordinate of the process.
+* **y**: The y coordinate of the process.
+
+A single global zoom level can be given to the gui with a `<zoom>` element that contains a single `level` attributes whose value is a floating point.
 
 ### Pipeline example
 
 ```xml
 <pipeline capsul_xml="2.0">
-    <process name="threshold_gt_1"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_gt_1" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="1"/>
         <set name="method" value="'gt'"/>
     </process>
-    <process name="threshold_gt_10"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_gt_10" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="10"/>
         <set name="method" value="'gt'"/>
     </process>
-    <process name="threshold_gt_100"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_gt_100" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="100"/>
         <set name="method" value="'gt'"/>
     </process>
-    <process name="threshold_lt_1"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_lt_1" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="1"/>
         <set name="method" value="'lt'"/>
     </process>
-    <process name="threshold_lt_10"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_lt_10" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="10"/>
         <set name="method" value="'lt'"/>
     </process>
-    <process name="threshold_lt_100"
-     module="capsul.process.test.test_xml_process.threshold">
+    <process name="threshold_lt_100" 
+     module="capsul.process.test.test_load_from_description.threshold">
         <set name="threshold" value="100"/>
         <set name="method" value="'lt'"/>
     </process>
-    <process name="mask_1"
-     module="capsul.process.test.test_xml_process.mask">
+    <process name="mask_1" 
+     module="capsul.process.test.test_load_from_description.mask">
     </process>
-    <process name="mask_10"
-     module="capsul.process.test.test_xml_process.mask">
+    <process name="mask_10" 
+     module="capsul.process.test.test_load_from_description.mask">
     </process>
-    <process name="mask_100"
-     module="capsul.process.test.test_xml_process.mask">
+    <process name="mask_100" 
+     module="capsul.process.test.test_load_from_description.mask">
     </process>
 
-    <link source="input_image" destination="threshold_gt_1.input_image"/>
-    <link source="input_image" destination="threshold_gt_10.input_image"/>
-    <link source="input_image" destination="threshold_gt_100.input_image"/>
-    <link source="input_image" destination="threshold_lt_1.input_image"/>
-    <link source="input_image" destination="threshold_lt_10.input_image"/>
-    <link source="input_image" destination="threshold_lt_100.input_image"/>
+    <link source="input_image" dest="threshold_gt_1.input_image"/>
+    <link source="input_image" dest="threshold_gt_10.input_image"/>
+    <link source="input_image" dest="threshold_gt_100.input_image"/>
+    
+    <link source="input_image" dest="threshold_lt_1.input_image"/>
+    <link source="input_image" dest="threshold_lt_10.input_image"/>
+    <link source="input_image" dest="threshold_lt_100.input_image"/>
 
-    <link source="threshold_gt_1.output_image" destination="mask_1.input_image"/>
-    <link source="threshold_gt_10.output_image" destination="mask_10.input_image"/>
-    <link source="threshold_gt_100.output_image" destination="mask_100.input_image"/>
-    <link source="threshold_lt_1.output_image" destination="mask_1.input_image"/>
-    <link source="threshold_lt_10.output_image" destination="mask_10.input_image"/>
-    <link source="threshold_lt_100.output_image" destination="mask_100.input_image"/>
+    <link source="input_image" dest="mask_1.input_image"/>
+    <link source="input_image" dest="mask_10.input_image"/>
+    <link source="input_image" dest="mask_100.input_image"/>
 
-    <link source="mask_100.input_image" destination="output_1"/>
-    <link source="mask_100.input_image" destination="output_10"/>
-    <link source="mask_100.input_image" destination="output_100"/>
+    <link source="threshold_gt_1.output_image" dest="mask_1.mask"/>
+    <link source="threshold_gt_10.output_image" dest="mask_10.mask"/>
+    <link source="threshold_gt_100.output_image" dest="mask_100.mask"/>
+    <link source="threshold_lt_1.output_image" dest="mask_1.mask"/>
+    <link source="threshold_lt_10.output_image" dest="mask_10.mask"/>
+    <link source="threshold_lt_100.output_image" dest="mask_100.mask"/>
 
-    <processes_selection name="threshold">
+    <link source="mask_1.output_image" dest="output_1"/>
+    <link source="mask_10.output_image" dest="output_10"/>
+    <link source="mask_100.output_image" dest="output_100"/>
+
+    <processes_selection name="select_method">
         <processes_group name="greater than">
             <process name="threshold_gt_1"/>
             <process name="threshold_gt_10"/>
@@ -271,5 +300,19 @@ The value of these attributes can be either a single identifier (e.g. `"paramete
             <process name="threshold_lt_100"/>
         </processes_group>
     </processes_selection>
+    
+    <gui>
+        <position name="threshold_gt_100" x="386.0" y="403.0"/>
+        <position name="inputs" x="50.0" y="50.0"/>
+        <position name="mask_1" x="815.0" y="153.0"/>
+        <position name="threshold_gt_10" x="374.0" y="242.0"/>
+        <position name="threshold_lt_100" x="556.0" y="314.0"/>
+        <position name="threshold_gt_1" x="371.0" y="88.0"/>
+        <position name="mask_10" x="820.0" y="293.0"/>
+        <position name="mask_100" x="826.0" y="451.0"/>
+        <position name="threshold_lt_1" x="570.0" y="6.0"/>
+        <position name="threshold_lt_10" x="568.0" y="145.0"/>
+        <zoom level="1.0"/>
+    </gui>
 </pipeline>
 ```
