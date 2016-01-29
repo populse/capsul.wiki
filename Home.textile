@@ -8,11 +8,10 @@ Capsul is a software library that makes it possible to create and share neuroima
 * MIRCen : "http://i2bm.cea.fr/dsv/i2bm/Pages/mircen.aspx":http://i2bm.cea.fr/dsv/i2bm/Pages/mircen.aspx
 * NeuroSpin : "http://i2bm.cea.fr/dsv/i2bm/Pages/NeuroSpin.aspx":http://i2bm.cea.fr/dsv/i2bm/Pages/NeuroSpin.aspx
 
-h2. CAPSUL versions
+h2. CAPSUL documentation
 
-"CAPSUL v1":https://bioproj.extra.cea.fr/redmine/versions/652
-[[CAPSUL v2.0]]
+Documentation is "hosted on GitHub":http://neurospin.github.io/capsul
 
-h2. CAPSUL source code
+h2. CAPSUL specifications
 
-The source code is hosted on GitHub : "https://github.com/neurospin/capsul":https://github.com/neurospin/capsul
+[[XML 2.0 specification]]
