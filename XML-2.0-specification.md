@@ -147,48 +147,57 @@ def mask(input_image, mask, output_location=None):
 ```
 ## Pipelines
 
-An XML pipeline is an XML document containing a single <b>@&lt;pipeline&gt;@</b> element that may contains some global properties for the pipeline.  Since a pipeline is also a process, the @&lt;pipeline&gt;@ element may contain the same attributes as the @&lt;process&gt;@ element (see above).
+An XML pipeline is an XML document containing a single **`<pipeline>`** element that may contains some global properties for the pipeline.  Since a pipeline is also a process, the `<pipeline>` element may contain the same attributes as the `<process>` element (see above).
 
-An XML pipeline contains a series of processes that are defined by <b>@&lt;process&gt;@</b> elements. The input and outputs of processes are connected by links that are defined in <b>@&lt;link&gt;@</b> elements. A pipeline may allow a user to select one group of processes among a series of process groups. The processes that are not selected are disabled (they will not be executed) whereas the selected processes are enabled. The <b>@&lt;process_selection&gt;@</b> element is used to define a set of selectable process groups.
+An XML pipeline contains a series of processes that are defined by `<process>` elements. The input and outputs of processes are connected by links that are defined in **`<link>`** elements. A pipeline may allow a user to select one group of processes among a series of process groups. The processes that are not selected are disabled (they will not be executed) whereas the selected processes are enabled. The **`<processes_selection>`** element is used to define a set of selectable process groups.
 
-h3. The @&lt;doc&gt;@ element
+### The `<doc>` element
 
-This element has no attributes and contains the documentation of the process in a "Sphinx":http://www.sphinx-doc.org compatible format.
+This element has no attributes and contains the documentation of the process in a [Sphinx](http://www.sphinx-doc.org) compatible format.
 
-h3. The @&lt;process&gt;@ element
+### The `<process>` element
 
-A @&lt;process&gt;@ element adds a new process instance to the pipeline. This instance is given a *name* that can be used in other XML elements to reference it. The process instance is referencing a *module* which is the function that is called when the instance is run. The @&lt;process&gt;@ element can have the following attributes:
+A `<process>` element adds a new process instance to the pipeline. This instance is given a **name** that can be used in other XML elements to reference it. The process instance is referencing a **module** which is the function that is called when the instance is run. The `<process>` element can have the following attributes:
 * *name*: a string that can be used to reference the process instance. This must be a valid Python variable name. It should use the variable naming convention of Python's PEP 8.
-* *module*: a valid Capsul process identifier. This is typically a fully qualified (e.g. containing the absolute Python module dotted path) Python object name.
-* *role* (optional): set the role of the process instance (se "Process roles" above). I a role has been defined on the process module, it is ignored. It is possible to use an empty string to force the process instance to have no role.
-* *iteration* (optional): when this attribute is used, the process instance will be an iteration process. The @iteration@ attributes contains a coma separated lists of parameter names (for instance @"input1,input2,output1"@). This list indicate the process parameter names on which the iteration will be performed. For each of these parameters, the actual type of the process instance parameter will be replaced by a list whose elements must have the process parameter type.
+* **module**: a valid Capsul process identifier. This is typically a fully qualified (e.g. containing the absolute Python module dotted path) Python object name. But any string value accepted by `capsul.loadre.get_process_instance()` can be used.
+* **role** (optional): set the role of the process instance (se "Process roles" above). If a role has been defined on the process module, it is ignored and replaced be the one declared in teh pipeline. It is possible to use an empty string to force the process instance in the pipeline to have no role.
+* **iteration** (optional): when this attribute is used, the process instance will be an iteration process. The `iteration` attributes contains a coma separated lists of parameter names (for instance `"input1,input2,output1"`). This list indicate the process parameter names on which the iteration will be performed. For each of these parameters, the actual type of the process instance parameter will be replaced by a list whose elements must have the process parameter type.
 
-The @&lt;process&gt;@ element can contain the following elements:
+The `<process>` element can contain the following elements:
 
-h4. @&lt;set&gt;@
+#### `<set>`
 
-The @&lt;set&gt;@ element is used to set a fixed value to a parameter. It contains only two attributes:
-* *name*: the name of the parameter
-* *value*: The value of the parameter expressed as a Python literal. The use of a Python literal format enables the representation of structures values such as list. Some examples of values:
-** integer: @&lt;set name="x" value ="42"/&gt;@ 
-** float: @&lt;set name="x" value ="4.2"/&gt;@
-** string: @&lt;set name="x" value ="'a value'"/&gt;@ 
-** None (i.e. JSON null): @&lt;set name="x" value ="None"/&gt;@ 
-** list: @&lt;set name="x" value ="['one', 'two', 'three']"/&gt;@ 
+The `<set>` element is used to set a fixed value to a parameter. It contains only two attributes:
+* **name**: the name of the parameter
+* **value**: The value of the parameter expressed as a Python literal. The use of a Python literal format enables the representation of structures values such as list. Some examples of values:
+  * integer: `<set name="x" value ="42"/>` 
+  * float: `<set name="x" value ="4.2"/>`
+  * string: `<set name="x" value ="'a value'"/>`
+  * None (i.e. JSON null): `<set name="x" value ="None"/>`
+  * list: `<set name="x" value ="['one', 'two', 'three']"/>`
 
-h4. @&lt;nipype&gt;@
+When a value is set on a parameter, it becomes an optional parameter.
 
-Capsul can use Nipype interfaces as process module. These interfaces uses @traits@ types that have some parameters that need to be set in some contexts. The Nipype specific @&nipype&gt;@ element contains a @name@ attribute to identify a process parameter. For more information about these parameters, see "Nipype interface specification":http://www.mit.edu/~satra/nipype-nightly/devel/interface_specs.html The following attributes can be used to customize Nipype @traits@ :
-* *usedefault*: can be set to @"true"@ or @"false"@. Omitting the attribute is equivalent to @"False"@.
-* *copyfile*: can be set to @"true"@ or @"false"@. Omitting the attribute is equivalent to @"False"@. If the special value @"discard"@ is used, the Nipype interface @copyfile@ parameter will be set to @True@ but the copied file will be deleted when the process terminates. This makes it possible to avoid some software (such as SPM) to modify input image but to keep only the original image at the end (the modified copy is deleted).
+#### `<nipype>`
 
-h3. The @&lt;link&gt;@ element
+Capsul can use Nipype interfaces as process module. These interfaces uses `traits` types that have some parameters that need to be set in some contexts. The Nipype specific `<nipype>` element contains a `name` attribute to identify a process parameter. For more information about these parameters, see [Nipype interface specification](http://www.mit.edu/~satra/nipype-nightly/devel/interface_specs.html) The following attributes can be used to customize Nipype `traits` :
+* **usedefault**: can be set to `"true"` or `"false"`. Omitting the attribute is equivalent to `"False"`.
+* **copyfile**: can be set to `"true"` or `"false"`. Omitting the attribute is equivalent to `"False"`. If the special value `"discard"` is used, the Nipype interface `copyfile` parameter will be set to `True` but the copied file will be deleted when the process terminates. This makes it possible to avoid some software (such as SPM) to modify input image but to keep only the original image at the end of the execution (the modified copy is deleted).
 
-h3. The @&lt;process_selection&gt;@ element
+### The `<link>` element
 
-h3. The @&lt;gui&gt;@ element
+This element adds a ling between an input parameter of a process and an output parameter of another pipeline. It can also be used to "export" a process parameter. Exporting a process parameter means making it visible in the parameters of the pipeline. Unlike, the default `Pipeline` behaviour in Capsul's API, a pipeline defined in Capsul XML 2.0 dot not export automatically the unconnected parameters of its processes. The `<link>` element contains no child elements and mus have exaclty two attributes:
+* **source**: the parameter where the link starts from. 
+* **dest**: the parameter where the link ends to.
 
-h3. Pipeline example
+The value of these attributes can be either a single identifier (e.g. `"parameter_name"`) or two identifiers separated by a dot (e.g. `"process_name.parameter_name"`). A single identifier correspond to a pipeline parameter whereas two identifiers identify a process parameter, they must correspond to the name of a process and the name of one parameter of this process.
+
+
+### The `<process_selection>` element
+
+### The `<gui>` element
+
+### Pipeline example
 
 ```xml
 <pipeline capsul_xml="2.0">
