@@ -15,6 +15,7 @@
   * [The `<gui>` element](#the-gui-element)
   * [Pipeline example](#pipeline-example)
 * [API](#api)
+  * [XML validation](#xml-validation)
 
 ## Processes
 
@@ -336,3 +337,6 @@ for p in find_processes('clinfmri'):
     else:
         print 'GOOD', p
 ```
+### XML validation
+
+There is no validation of the XML document in `get_process_instance`. As a consequence, one will only get an error if the XML does not allow to build a process or pipeline class (for instance if a mandatory attribute is missing). On the other hand, misspelling of an element or attribute name may not raise an error (the unknown item is simply ignored). If there is a need for a validation feature for pipeline development, it will be added in separate functions that would be built to give precise errors and warnings to the user (including line number in the XML file).
