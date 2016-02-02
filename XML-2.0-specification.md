@@ -14,6 +14,7 @@
   * [The `<process_selection>` element](#the-process_selection-element)
   * [The `<gui>` element](#the-gui-element)
   * [Pipeline example](#pipeline-example)
+* [API](#api)
 
 ## Processes
 
@@ -315,4 +316,23 @@ A single global zoom level can be given to the gui with a `<zoom>` element that 
         <zoom level="1.0"/>
     </gui>
 </pipeline>
+```
+## API
+
+Definition of processes and pipelines in Capsul XML 2.0 are recognised by **`get_process_instance`**. For an XML process, the identifier of the process is `<module>.<function>` where `<module>` is the fully qualified name of the Python module where the function is located and `<function>` is the name of the function as defined in the module. In order to work with `get_process_instance`, the module must be in the Python path. For instance, `capsul.process.test.test_load_from_description.threshold` is the identifier of the function `threshold` located in the module `capsul.process.test.test_load_from_description`.
+
+For an XML pipeline, `get_process_instance` is looking for the XML file defining the pipeline. The file name must ends with `.xml` and be located in a directory associated to a valid Python package (i.e. a module in a directory). The pipeline identifier is a string `<module>.<name>` where `<module>` is the fully qualified Python module name and `<name>` is the file name without the `.xml` extension. For instance `capsul.process.test.test_pipeline` is the identifier for the pipeline defined in `<python_path>/capsul/process/test/test_pipeline.xml`.
+
+One can find all the Processe and Pipeline identifiers defined in a module (and recursively in all its sub-modules) with the function **`find_processes(module_name)`** (in `capsul.process.finder`). For instance, to try to instanciate all processes and pipelines defined in the module `clinfmri` :
+
+```python
+from capsul.api import get_process_instance, find_processes
+
+for p in find_processes('clinfmri'):
+    try:
+        get_process_instance(p)
+    except Exception:
+        print 'FAILED', p
+    else:
+        print 'GOOD', p
 ```
