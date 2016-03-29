@@ -10,8 +10,10 @@
 * [Pipelines](#pipelines)
   * [The `<doc>` element](#the-doc-element)
   * [The `<process>` element](#the-process-element)
+  * [The `<switch>` element](#the-switch-element)
   * [The `<link>` element](#the-link-element)
   * [The `<process_selection>` element](#the-process_selection-element)
+  * [The `<pipeline_steps>` element](#the-pipeline_steps-element)
   * [The `<gui>` element](#the-gui-element)
   * [Pipeline example](#pipeline-example)
 * [API](#api)
@@ -177,6 +179,9 @@ A `<process>` element adds a new process instance to the pipeline. This instance
 * **module**: a valid Capsul process identifier. This is typically a fully qualified (e.g. containing the absolute Python module dotted path) Python object name. But any string value accepted by `capsul.loadre.get_process_instance()` can be used.
 * **role** (optional): set the role of the process instance (se "Process roles" above). If a role has been defined on the process module, it is ignored and replaced be the one declared in teh pipeline. It is possible to use an empty string to force the process instance in the pipeline to have no role.
 * **iteration** (optional): when this attribute is used, the process instance will be an iteration process. The `iteration` attributes contains a coma separated lists of parameter names (for instance `"input1,input2,output1"`). This list indicate the process parameter names on which the iteration will be performed. For each of these parameters, the actual type of the process instance parameter will be replaced by a list whose elements must have the process parameter type.
+  
+  **Warning:** in the current implementation, iterative processes are not marked with the "iteration" attribute, but have children "iterate" items, each representing an iterated parameter. This is fine but the spec and implementation have to be merged.
+* **enabled** (optional): used to explicitly mark a node as disabled (value: "false")
 
 The `<process>` element can contain the following elements:
 
@@ -193,17 +198,52 @@ The `<set>` element is used to set a fixed value to a parameter. It contains onl
 
 When a value is set on a parameter, it becomes an optional parameter.
 
+#### `<iterate>`
+
+See the warning above.
+
 #### `<nipype>`
 
 Capsul can use Nipype interfaces as process module. These interfaces uses `traits` types that have some parameters that need to be set in some contexts. The Nipype specific `<nipype>` element contains a `name` attribute to identify a process parameter. For more information about these parameters, see [Nipype interface specification](http://www.mit.edu/~satra/nipype-nightly/devel/interface_specs.html) The following attributes can be used to customize Nipype `traits` :
 * **usedefault**: can be set to `"true"` or `"false"`. Omitting the attribute is equivalent to `"False"`.
 * **copyfile**: can be set to `"true"` or `"false"`. Omitting the attribute is equivalent to `"False"`. If the special value `"discard"` is used, the Nipype interface `copyfile` parameter will be set to `True` but the copied file will be deleted when the process terminates. This makes it possible to avoid some software (such as SPM) to modify input image but to keep only the original image at the end of the execution (the modified copy is deleted).
 
+### The `<switch>` element
+
+Represents switch nodes. May be replaced by process selection if it proves to fulfill all the needs, but for now "old-style" switches still exist, and are the only ones which can be saved.
+
+Attributes:
+
+* **name**: node name in the pipeline (as in process elements)
+* **switch_value** (optional): value of the "switch" parameter: name of the active input
+* **enabed** (optional): as in process elements
+
+Children:
+
+#### `<input>`
+
+Input name for the switch. Input plugs will be a combination of input/output names `<input>_switch_<output>`
+
+Attributes:
+
+* **name**
+* **optional** (optional) `"true"` or `"false"`
+
+#### `<output>`
+
+Output plug for the switch.
+
+Attributes:
+
+* **name**
+* **optional** (optional)
+
 ### The `<link>` element
 
 This element adds a ling between an input parameter of a process and an output parameter of another pipeline. It can also be used to "export" a process parameter. Exporting a process parameter means making it visible in the parameters of the pipeline. Unlike, the default `Pipeline` behaviour in Capsul's API, a pipeline defined in Capsul XML 2.0 dot not export automatically the unconnected parameters of its processes. The `<link>` element contains no child elements and mus have exaclty two attributes:
 * **source**: the parameter where the link starts from. 
 * **dest**: the parameter where the link ends to.
+* **weak_link** (optional): `"true"` or `"false"`
 
 The value of these attributes can be either a single identifier (e.g. `"parameter_name"`) or two identifiers separated by a dot (e.g. `"process_name.parameter_name"`). A single identifier correspond to a pipeline parameter whereas two identifiers identify a process parameter, they must correspond to the name of a process and the name of one parameter of this process.
 
@@ -213,6 +253,25 @@ The value of these attributes can be either a single identifier (e.g. `"paramete
 The **`<process_selection>`** element defines a series of processes groups. Each processes group is composed by a series of processes added in the pipeline with the `<process>` element. Only one of these processes groups can be executed in the pipeline. Therefore, a new parameter is added to the pipeline that allows the user to select the group to execute. All processes in the selected group are activated (_i.e._ will be executed) whereas all processes in other groups are disabled (_i.e._ will not be executed).
 
 The `<process_selection>` has a single **`name`** attribute that is the name of the parameter that is added to the pipeline. It must contains two or more **`<processes_group>`** elements. Each `<processes_group>` contains one or more `<process>` element having only a single `name` attribute. This attribute is the name of a process defined in the pipeline (see [The `<process>` element](#the-process-element) above).
+
+### The `<pipeline_steps>` element
+
+Children:
+
+#### `<step>`
+
+Attributes:
+
+* **name**: name for the step
+* **enabled** (optional): `"true"` or `"false"`
+
+Children:
+
+##### `<node>`
+
+Attributes:
+
+* **name**: name of an existing pipeline node which will be part of this step.
 
 ### The `<gui>` element
 
