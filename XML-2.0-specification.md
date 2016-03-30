@@ -12,7 +12,7 @@
   * [The `<process>` element](#the-process-element)
   * [The `<switch>` element](#the-switch-element)
   * [The `<link>` element](#the-link-element)
-  * [The `<process_selection>` element](#the-process_selection-element)
+  * [The `<processes_selection>` element](#the-processes_selection-element)
   * [The `<pipeline_steps>` element](#the-pipeline_steps-element)
   * [The `<gui>` element](#the-gui-element)
   * [Pipeline example](#pipeline-example)
@@ -248,11 +248,11 @@ This element adds a ling between an input parameter of a process and an output p
 The value of these attributes can be either a single identifier (e.g. `"parameter_name"`) or two identifiers separated by a dot (e.g. `"process_name.parameter_name"`). A single identifier correspond to a pipeline parameter whereas two identifiers identify a process parameter, they must correspond to the name of a process and the name of one parameter of this process.
 
 
-### The `<process_selection>` element
+### The `<processes_selection>` element
 
-The **`<process_selection>`** element defines a series of processes groups. Each processes group is composed by a series of processes added in the pipeline with the `<process>` element. Only one of these processes groups can be executed in the pipeline. Therefore, a new parameter is added to the pipeline that allows the user to select the group to execute. All processes in the selected group are activated (_i.e._ will be executed) whereas all processes in other groups are disabled (_i.e._ will not be executed).
+The **`<processes_selection>`** element defines a series of processes groups. Each processes group is composed by a series of processes added in the pipeline with the `<process>` element. Only one of these processes groups can be executed in the pipeline. Therefore, a new parameter is added to the pipeline that allows the user to select the group to execute. All processes in the selected group are activated (_i.e._ will be executed) whereas all processes in other groups are disabled (_i.e._ will not be executed).
 
-The `<process_selection>` has a single **`name`** attribute that is the name of the parameter that is added to the pipeline. It must contains two or more **`<processes_group>`** elements. Each `<processes_group>` contains one or more `<process>` element having only a single `name` attribute. This attribute is the name of a process defined in the pipeline (see [The `<process>` element](#the-process-element) above).
+The `<processes_selection>` has a single **`name`** attribute that is the name of the parameter that is added to the pipeline. It must contains two or more **`<processes_group>`** elements. Each `<processes_group>` contains one or more `<process>` element having only a single `name` attribute. This attribute is the name of a process defined in the pipeline (see [The `<process>` element](#the-process-element) above).
 
 ### The `<pipeline_steps>` element
 
