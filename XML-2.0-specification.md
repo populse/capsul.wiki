@@ -179,8 +179,6 @@ A `<process>` element adds a new process instance to the pipeline. This instance
 * **module**: a valid Capsul process identifier. This is typically a fully qualified (e.g. containing the absolute Python module dotted path) Python object name. But any string value accepted by `capsul.loadre.get_process_instance()` can be used.
 * **role** (optional): set the role of the process instance (se "Process roles" above). If a role has been defined on the process module, it is ignored and replaced be the one declared in teh pipeline. It is possible to use an empty string to force the process instance in the pipeline to have no role.
 * **iteration** (optional): when this attribute is used, the process instance will be an iteration process. The `iteration` attributes contains a coma separated lists of parameter names (for instance `"input1,input2,output1"`). This list indicate the process parameter names on which the iteration will be performed. For each of these parameters, the actual type of the process instance parameter will be replaced by a list whose elements must have the process parameter type.
-  
-  **Warning:** in the current implementation, iterative processes are not marked with the "iteration" attribute, but have children "iterate" items, each representing an iterated parameter. This is fine but the spec and implementation have to be merged.
 * **enabled** (optional): used to explicitly mark a node as disabled (value: "false")
 
 The `<process>` element can contain the following elements:
@@ -197,10 +195,6 @@ The `<set>` element is used to set a fixed value to a parameter. It contains onl
   * list: `<set name="x" value ="['one', 'two', 'three']"/>`
 
 When a value is set on a parameter, it becomes an optional parameter.
-
-#### `<iterate>`
-
-See the warning above.
 
 #### `<nipype>`
 
