@@ -30,12 +30,8 @@ The process XML string contains one single **`<process>`** element. This element
 * *capsul_xml* (optional): version of the Capsul XML specification this process definition is compatible with. If omitted, the process definition is supposed to be compatible with the latest Capsul XML specification available.
 * *role* (optional): A role that is attached to the process. See "Process roles" below.
 
-In the `<process>` element, one can find one **`<input>`** element per parameter of the function. For parameters that are file names, if the file is used for output, the tag to use is **`<output>`**. The use of `<output>` indicate clearly that Capsul will create an output parameter that can naturally be connected to any input parameter in a pipeline. `<input>` (or `<output>`) contains the following attributes:
-* *name*: the name of the function parameter
-* *type*: the type of the parameter. See possible parameter types below.
-* *doc* (optional): the documentation of the parameter
+In the `<process>` element, one can find one **`<input>`** element per parameter of the function. If the process produces one or several outputs, it must use a **`<return>`** element. If `<return>` is not defined, the value returned by the Python function is ignored and cannot be used in pipelines. For a single output, the Python function must directly return the value and the value name (an output value must always have a name), type and documentations must be in the element's attributes (see below). Here is an example of a process defined as a function returning a value:
 
-The value returned by the function can be defined in a **`<return>`** element. If `<return>` is not defined, the value returned by the Python function is ignored and cannot be used in pipelines. The function can either return one or several values. If there is only one return value, the content and attributes of the `<return>` element is the same as the `<input>` defined above. For instance :
 ```python
 from capsul.process.xml import xml_process
 
@@ -49,7 +45,9 @@ from capsul.process.xml import xml_process
 def add(a, b):
      return a + b
 ```
-If there are several output values, each one is described in an `<output>` element that is contained in `<return>`. The function must return either a list or a dictionary. If it is a list the order of the `<output>` elements is used to match the values in the list and the parameter names. If it is a dictionary, each key must correspond to a `name` attribute in an `<output>` element. For instance:
+
+If the process need to return several values, they must me declared with **`<output>`** elements located between `<return>` and `</return>`. The function must return the output values either in a list or in a dictionary. If it is a list the order of the `<output>` elements is used to match the values in the list and the process parameter names. If it is a dictionary, each key must correspond to a `name` attribute in an `<output>` element. For instance: 
+
 ```python
 from capsul.process.xml import xml_process
 
@@ -65,10 +63,19 @@ from capsul.process.xml import xml_process
 ''')
 def divide(a, b):
      return {
-        'quotient': a / b,
+        'quotient': int(a / b),
         'remainder': a % b,
     }
+    # On a process point of view, it would be equivalent to
+    # use the following code:
+    # return [int(a / b), a % b]
 ```
+
+`<input>`, `<return>` or `<output>` contain the following attributes:
+* *name*: the name of the function parameter
+* *type*: the type of the parameter. See possible parameter types below.
+* *doc* (optional): the documentation of the parameter
+
 ### Parameter types
 
 For `<input>` and `<output>` elements, the @type@ attribute can have the following values:
