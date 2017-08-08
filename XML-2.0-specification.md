@@ -11,6 +11,7 @@
   * [The `<doc>` element](#the-doc-element)
   * [The `<process>` element](#the-process-element)
   * [The `<switch>` element](#the-switch-element)
+  * [The `<optional_output_switch>` element](#the-optional_output_switch-element)
   * [The `<link>` element](#the-link-element)
   * [The `<processes_selection>` element](#the-processes_selection-element)
   * [The `<pipeline_steps>` element](#the-pipeline_steps-element)
