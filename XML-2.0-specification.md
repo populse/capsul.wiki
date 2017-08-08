@@ -4,7 +4,7 @@
 
 * [Processes](#processes)
   * [Parameters types](#parameters-types)
-  * [Porcess roles](#process-roles)
+  * [Process roles](#process-roles)
   * [Association between a Python function and an XML string](#association-between-a-python-function-and-an-xml-string)
   * [Processes examples](#processes-examples)
 * [Pipelines](#pipelines)
@@ -74,6 +74,7 @@ def divide(a, b):
 `<input>`, `<return>` or `<output>` contain the following attributes:
 * *name*: the name of the function parameter
 * *type*: the type of the parameter. See possible parameter types below.
+* *allowed_extensions*: for `file` type, list of possible file extensions.
 * *doc* (optional): the documentation of the parameter
 
 ### Parameter types
@@ -238,6 +239,34 @@ Attributes:
 
 * **name**
 * **optional** (optional)
+
+### The `<optional_output_switch>` element
+
+Represents a specific switch node which allows to have optional output files in the pipeline parameters, while keeping them available for temporary values inside the pipeline if they are left undefined.
+
+Attributes:
+
+* **name**: node name in the pipeline (as in process elements)
+* **enabed** (optional): as in process elements
+
+Children:
+
+#### `<input>`
+
+Input name for the switch. Input plugs will be a combination of input/output names `<input>_switch_<output>`. In an optional output switch, only one input is allowed.
+
+Attributes:
+
+* **name**
+* **optional** (optional) `"true"` or `"false"`
+
+#### `<output>`
+
+Output plug for the switch. Only one output is allowed.
+
+Attributes:
+
+* **name**
 
 ### The `<link>` element
 
